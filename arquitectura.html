@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Léxos - Arquitectura de Aplicación</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f3f4f6;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .diagram-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .diagram-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+  .diagram-title .logo {
+    width: 40px; height: 40px;
+    background: #0078d4;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .diagram-title h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+  .diagram-title .subtitle { font-size: 12px; color: #666; margin-top: 2px; }
+
+  .zone {
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .zone-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .zone-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .zone-azure { background: #e8f3fc; border: 1.5px solid #0078d4; }
+  .zone-azure .zone-label { color: #0078d4; }
+  .zone-azure .zone-label::before { background: #0078d4; }
+
+  .zone-backend { background: #f0faf4; border: 1.5px solid #107c10; }
+  .zone-backend .zone-label { color: #107c10; }
+  .zone-backend .zone-label::before { background: #107c10; }
+
+  .zone-frontend { background: #fdf0e8; border: 1.5px dashed #ca5010; }
+  .zone-frontend .zone-label { color: #ca5010; }
+  .zone-frontend .zone-label::before { background: #ca5010; }
+
+  .zone-storage { background: #f7f0fb; border: 1.5px solid #8764b8; }
+  .zone-storage .zone-label { color: #8764b8; }
+  .zone-storage .zone-label::before { background: #8764b8; }
+
+  .services-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .service-card {
+    background: white;
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-width: 150px;
+    flex: 1;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: box-shadow 0.2s;
+  }
+  .service-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+  .service-icon {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .service-name { font-size: 12px; font-weight: 700; color: #1a1a2e; margin-bottom: 3px; line-height: 1.3; }
+  .service-detail { font-size: 10px; color: #777; line-height: 1.4; }
+  .service-badge {
+    display: inline-block;
+    font-size: 9px; font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-top: 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .ic-openai { background: #d9eefd; color: #0078d4; }
+  .ic-foundry { background: #c8e8ff; color: #0063b1; }
+  .ic-chat { background: #d4f4ff; color: #008b8b; }
+  .ic-embed { background: #e0d7ff; color: #5c2d91; }
+  .ic-fastapi { background: #d5f5e3; color: #107c10; }
+  .ic-sqlite { background: #e8ffe8; color: #107c10; }
+  .ic-qdrant { background: #f0e6ff; color: #8764b8; }
+  .ic-upload { background: #f7f0e6; color: #ca5010; }
+  .ic-react { background: #fff0e6; color: #ca5010; }
+  .ic-sse { background: #fff8e0; color: #c47600; }
+
+  .badge-azure { background: #d9eefd; color: #0078d4; }
+  .badge-local { background: #e8e8e8; color: #555; }
+  .badge-api { background: #d5f5e3; color: #107c10; }
+  .badge-ui { background: #fff0e6; color: #ca5010; }
+
+  .flow-section {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .flow-title { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px; }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .flow-node {
+    background: #f5f5f5; border: 1px solid #ddd;
+    border-radius: 6px; padding: 5px 10px;
+    font-size: 11px; font-weight: 600; color: #333; white-space: nowrap;
+  }
+  .flow-node.azure { background: #e0f0ff; border-color: #0078d4; color: #0063b1; }
+  .flow-node.backend { background: #e6f7e6; border-color: #107c10; color: #107c10; }
+  .flow-node.storage { background: #f0e6ff; border-color: #8764b8; color: #8764b8; }
+  .flow-node.frontend { background: #fff0e6; border-color: #ca5010; color: #ca5010; }
+
+  .flow-arrow {
+    display: flex; align-items: center;
+    padding: 0 4px; font-size: 10px; color: #999; gap: 2px; flex-shrink: 0;
+  }
+  .flow-arrow .line { width: 24px; height: 1.5px; background: #ccc; position: relative; }
+  .flow-arrow .line::after {
+    content: '▶'; position: absolute; right: -7px; top: -5px;
+    font-size: 8px; color: #aaa;
+  }
+  .flow-label { font-size: 9px; color: #999; white-space: nowrap; }
+
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    padding: 12px 16px; background: white;
+    border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #555; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .sub-zone {
+    background: rgba(255,255,255,0.6); border-radius: 8px;
+    padding: 10px 12px; border: 1px solid rgba(0,0,0,0.06); flex: 1; min-width: 200px;
+  }
+  .sub-zone-label {
+    font-size: 10px; font-weight: 700; color: #888;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+  }
+  .two-col { display: flex; gap: 12px; flex-wrap: wrap; }
+  .two-col > * { flex: 1; min-width: 280px; }
+</style>
+</head>
+<body>
+
+<div class="diagram-wrapper">
+
+  <div class="diagram-title">
+    <div class="logo">LX</div>
+    <div>
+      <h1>Léxos — Arquitectura de Aplicación</h1>
+      <div class="subtitle">Multi-Channel RAG Assistant Platform · Azure AI + FastAPI + React</div>
+    </div>
+  </div>
+
+  <!-- AZURE CLOUD ZONE -->
+  <div class="zone zone-azure">
+    <div class="zone-label">☁️ &nbsp;Azure Cloud</div>
+    <div class="services-row">
+      <div class="sub-zone">
+        <div class="sub-zone-label">Azure AI Foundry / Azure OpenAI</div>
+        <div class="services-row">
+          <div class="service-card">
+            <div class="service-icon ic-foundry">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="#0078d4"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="#0078d4" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#0078d4" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="#0078d4" opacity="0.8"/></svg>
+            </div>
+            <div class="service-name">Azure AI Foundry</div>
+            <div class="service-detail">API Gateway · Deployment discovery · Endpoint management</div>
+            <span class="service-badge badge-azure">API v2024-12-01-preview</span>
+          </div>
+          <div class="service-card">
+            <div class="service-icon ic-chat">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="#0078d4" opacity="0.15" stroke="#0078d4" stroke-width="1.5"/><path d="M8 10h8M8 13h5" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="service-name">Azure OpenAI Chat</div>
+            <div class="service-detail">gpt-4o · Streaming SSE<br/>Temp: configurable · max 2000 tokens</div>
+            <span class="service-badge badge-azure">Chat Completions</span>
+          </div>
+          <div class="service-card">
+            <div class="service-icon ic-embed">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#5c2d91" stroke-width="1.5" fill="none"/><path d="M4 12h16M12 4c-2.5 3-4 5.5-4 8s1.5 5 4 8M12 4c2.5 3 4 5.5 4 8s-1.5 5-4 8" stroke="#5c2d91" stroke-width="1" fill="none"/></svg>
+            </div>
+            <div class="service-name">Azure OpenAI Embeddings</div>
+            <div class="service-detail">text-embedding-3-small<br/>1536 dimensiones · cl100k_base</div>
+            <span class="service-badge badge-azure">Embeddings API</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWO COLUMN: Backend + Storage -->
+  <div class="two-col">
+    <div class="zone zone-backend">
+      <div class="zone-label">⚙️ &nbsp;Backend · Python FastAPI</div>
+      <div class="services-row" style="flex-direction:column; gap:10px;">
+        <div class="service-card">
+          <div class="service-icon ic-fastapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10" fill="#107c10" opacity="0.8"/></svg>
+          </div>
+          <div class="service-name">FastAPI + Uvicorn</div>
+          <div class="service-detail">Puerto 8000 · ASGI · CORS habilitado<br/>Swagger UI en /docs</div>
+          <span class="service-badge badge-api">REST API</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div class="service-card" style="min-width:unset; flex:1;">
+            <div style="font-size:10px; font-weight:700; color:#107c10; margin-bottom:4px;">Routers</div>
+            <div class="service-detail">/assistants<br/>/documents<br/>/conversations<br/>/chat + /stream<br/>/models</div>
+          </div>
+          <div class="service-card" style="min-width:unset; flex:1;">
+            <div style="font-size:10px; font-weight:700; color:#107c10; margin-bottom:4px;">Services</div>
+            <div class="service-detail">embeddings.py<br/>chunking.py<br/>rag.py<br/>vector_store.py</div>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon ic-sse">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="#c47600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="service-name">SSE Streaming</div>
+          <div class="service-detail">Server-Sent Events · Tokens en tiempo real<br/>Citaciones al finalizar respuesta</div>
+          <span class="service-badge" style="background:#fff3cd;color:#c47600;">Real-time</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone zone-storage">
+      <div class="zone-label">🗄️ &nbsp;Almacenamiento Local</div>
+      <div class="services-row" style="flex-direction:column; gap:10px;">
+        <div class="service-card">
+          <div class="service-icon ic-sqlite">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="8" ry="3" fill="#107c10" opacity="0.2" stroke="#107c10" stroke-width="1.5"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6" stroke="#107c10" stroke-width="1.5" fill="none"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" stroke="#107c10" stroke-width="1.5" fill="none"/></svg>
+          </div>
+          <div class="service-name">SQLite · lexos.db</div>
+          <div class="service-detail">Assistants · Documents<br/>Conversations · Messages + Citations (JSON)</div>
+          <span class="service-badge badge-local">SQLAlchemy ORM</span>
+        </div>
+        <div class="service-card">
+          <div class="service-icon ic-qdrant">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8 22,16 12,22 2,16 2,8" fill="#8764b8" opacity="0.15" stroke="#8764b8" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="#8764b8"/><path d="M12 9V5M12 15v4M9 12H5M15 12h4" stroke="#8764b8" stroke-width="1" stroke-linecap="round"/></svg>
+          </div>
+          <div class="service-name">Qdrant · Vector Store</div>
+          <div class="service-detail">./qdrant_data · 1 colección por asistente<br/>Cosine distance · top-6 chunks · RLock</div>
+          <span class="service-badge" style="background:#ede7f6;color:#8764b8;">Similarity Search</span>
+        </div>
+        <div class="service-card">
+          <div class="service-icon ic-upload">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="#ca5010" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </div>
+          <div class="service-name">File Storage · ./uploads</div>
+          <div class="service-detail">PDF · DOCX · PPTX · TXT · MD<br/>Ruta: uploads/{assistant_id}/{doc_id}.ext</div>
+          <span class="service-badge badge-local">Local Disk</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRONTEND ZONE -->
+  <div class="zone zone-frontend">
+    <div class="zone-label">🖥️ &nbsp;Frontend · React + Vite</div>
+    <div class="services-row">
+      <div class="service-card">
+        <div class="service-icon ic-react">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.5" fill="#ca5010"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke="#ca5010" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke="#ca5010" stroke-width="1.5" fill="none" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke="#ca5010" stroke-width="1.5" fill="none" transform="rotate(120 12 12)"/></svg>
+        </div>
+        <div class="service-name">React 18 + Vite</div>
+        <div class="service-detail">Puerto 5173 · SPA</div>
+        <span class="service-badge badge-ui">UI</span>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" style="background:#fff0e6; color:#ca5010; font-size:18px;">🧩</div>
+        <div class="service-name">Componentes</div>
+        <div class="service-detail">Sidebar · Chat · Composer<br/>DocsView · ConfigView · RightRail</div>
+        <span class="service-badge badge-ui">Components</span>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" style="background:#fff0e6; color:#ca5010; font-size:18px;">🎨</div>
+        <div class="service-name">Sistema de Temas</div>
+        <div class="service-detail">light/dark · warm/mono/cian<br/>citationStyle · chatLayout · density</div>
+        <span class="service-badge badge-ui">Theming</span>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" style="background:#fff0e6; color:#ca5010; font-size:18px;">📡</div>
+        <div class="service-name">api.js · HTTP Client</div>
+        <div class="service-detail">REST calls + SSE consumer<br/>Streaming token accumulation</div>
+        <span class="service-badge badge-ui">Client</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA FLOWS -->
+  <div class="flow-section">
+    <div class="flow-title">📊 Flujos de Datos Principales</div>
+
+    <div style="margin-bottom:10px;">
+      <div style="font-size:10px; font-weight:700; color:#0078d4; margin-bottom:6px;">① Subida y procesamiento de documentos</div>
+      <div class="flow-row">
+        <div class="flow-node frontend">Usuario sube archivo</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">HTTP POST</div></div>
+        <div class="flow-node backend">FastAPI Router</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">Background</div></div>
+        <div class="flow-node backend">chunking.py</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">512 tok</div></div>
+        <div class="flow-node azure">Embeddings API</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">1536-dim</div></div>
+        <div class="flow-node storage">Qdrant upsert</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <div style="font-size:10px; font-weight:700; color:#107c10; margin-bottom:6px;">② Pipeline RAG — Chat con streaming</div>
+      <div class="flow-row">
+        <div class="flow-node frontend">Mensaje usuario</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">SSE</div></div>
+        <div class="flow-node backend">rag.py</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">embed</div></div>
+        <div class="flow-node azure">Embeddings API</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">cosine</div></div>
+        <div class="flow-node storage">Qdrant top-6</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">context</div></div>
+        <div class="flow-node azure">Chat API (gpt-4o)</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">stream</div></div>
+        <div class="flow-node frontend">Respuesta + citas</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:10px; font-weight:700; color:#8764b8; margin-bottom:6px;">③ Persistencia de conversaciones</div>
+      <div class="flow-row">
+        <div class="flow-node backend">Message handler</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">ORM</div></div>
+        <div class="flow-node storage">SQLite · messages</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">JSON</div></div>
+        <div class="flow-node storage">Citations stored</div>
+        <div class="flow-arrow"><div class="line"></div><div class="flow-label">GET /history</div></div>
+        <div class="flow-node frontend">RightRail citas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div style="font-size:11px; font-weight:700; color:#444; margin-right:4px;">Zonas:</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0078d4;"></div> Azure Cloud</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#107c10;"></div> Backend Python</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8764b8;"></div> Almacenamiento Local</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ca5010;"></div> Frontend React</div>
+    <div style="margin-left:auto; font-size:10px; color:#aaa;">Léxos RAG Platform · FastAPI :8000 · React :5173</div>
+  </div>
+
+</div>
+</body>
+</html>
